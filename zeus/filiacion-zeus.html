@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Filiación de Zeus</title>
+<style>
+body{margin:0;font-family:Georgia,serif;background:#f6f3ec;color:#222}
+h1{text-align:center;margin:16px 0 0}p.s{text-align:center;margin:4px 0 8px;color:#666;font-size:14px}
+svg{display:block;margin:auto;max-width:100%}
+.n rect{stroke-width:1.5}.n text{font-size:13px;text-anchor:middle;dominant-baseline:middle}
+.l{stroke:#8a7f6a;stroke-width:1.5;fill:none}.d{stroke-dasharray:5 4}
+.leg{font-size:12px}
+</style></head><body>
+<h1>Filiación de Zeus</h1>
+<p class="s">Genealogía según Hesíodo (Teogonía), con variantes de Homero y otros autores</p>
+<svg id="g" width="1500" height="730" viewBox="0 0 1500 730"></svg>
+<script>
+const C={prim:'#e8dcc0',tit:'#d9c7a0',olim:'#bcd3ec',zeus:'#f2c744',esp:'#f3d6d6',div:'#cfe6cf',mor:'#e7dcf0'};
+const svg=document.getElementById('g'),W=130,H=34;
+const ns='http://www.w3.org/2000/svg';
+function el(t,a,p=svg){const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e}
+const pos={};
+function node(id,txt,x,y,c,w=W){pos[id]={x,y,w};const g=el('g',{class:'n'});
+ el('rect',{x:x-w/2,y:y-H/2,width:w,height:H,rx:7,fill:c,stroke:'#6b6048'},g);
+ el('text',{x,y},g).textContent=txt}
+function line(x1,y1,x2,y2,d){el('path',{class:'l'+(d?' d':''),d:`M${x1} ${y1}V${(y1+y2)/2}H${x2}V${y2}`})}
+function link(a,b,d){const A=pos[a],B=pos[b];line(A.x,A.y+H/2,B.x,B.y-H/2,d)}
+function couple(a,b,m,y){const A=pos[a],B=pos[b];el('path',{class:'l',d:`M${A.x+A.w/2} ${y}H${B.x-B.w/2}`});return (A.x+B.x)/2}
+// Generación 1: primordiales
+node('gaia','Gaia (Tierra)',500,40,C.prim);node('urano','Urano (Cielo)',700,40,C.prim);
+const m0=couple('gaia','urano',0,40);
+// Titanes
+node('cronos','Cronos',500,140,C.tit);node('rea','Rea',700,140,C.tit);
+line(m0,40,500,140-H/2);line(m0,40,700,140-H/2);
+const m1=couple('cronos','rea',0,140);
+// Hermanos
+const sib=[['hestia','Hestia',200],['demeter','Deméter',350],['hera','Hera',500],['hades','Hades',650],['poseidon','Poseidón',800],['zeus','ZEUS',950]];
+sib.forEach(([i,t,x])=>node(i,t,x,260,i=='zeus'?C.zeus:C.olim));
+el('path',{class:'l',d:`M${m1} 140V200`});
+el('path',{class:'l',d:`M200 200H950`});
+sib.forEach(([i,,x])=>el('path',{class:'l',d:`M${x} 200V${260-H/2}`}));
+// Consortes e hijos
+const cons=[
+ ['Hera ♥ (hermana)',['Ares','Hebe','Ilitía','Hefesto*']],
+ ['Leto',['Apolo','Ártemis']],
+ ['Maya',['Hermes']],
+ ['Sémele',['Dioniso']],
+ ['Metis',['Atenea**']],
+ ['Dione',['Afrodita***']],
+ ['Deméter ♥ (hermana)',['Perséfone']],
+ ['Mnemósine',['Las Musas']],
+ ['Dánae',['Perseo']],
+ ['Alcmena',['Heracles']]];
+const x0=80,dx=148;
+cons.forEach(([c,kids],i)=>{const x=x0+i*dx,y=390;
+ node('c'+i,c,x,y,C.esp,136);
+ line(950,260+H/2,x,y-H/2);
+ kids.forEach((k,j)=>{node('k'+i+'_'+j,k,x,470+j*52,['Heracles','Perseo'].includes(k)?C.mor:C.div,136);
+  el('path',{class:'l',d:`M${x} ${(j?470+(j-1)*52:y)+H/2}V${470+j*52-H/2}`})});
+});
+// Leyenda
+const t=el('text',{x:20,y:690,class:'leg'});t.textContent='* Hefesto: hijo de Hera sola según Hesíodo (Homero lo hace hijo de Zeus y Hera).   ** Atenea nació de la cabeza de Zeus tras devorar a Metis.';
+const t2=el('text',{x:20,y:710,class:'leg'});t2.textContent='*** Afrodita: hija de Zeus y Dione (Homero) o nacida de la espuma de Urano (Hesíodo).   Azul: olímpicos · Verde: dioses · Violeta: semidioses/mortales · Rosa: consortes de Zeus.';
+</script></body></html>
